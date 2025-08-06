@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolução de Metas de Enfermagem - NOC</title>
+
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" />
+
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="style.css?v=2.0">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar com informações do paciente -->
+    <aside class="patient-sidebar">
+        <div class="patient-header">
+            <div class="patient-photo">
+                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop&crop=face"
+                     alt="Foto do paciente"
+                     onerror="this.src='https://via.placeholder.com/100/E4E4E4/999999?text=👤'">
+            </div>
+            <div>
+                <div class="patient-name">Rejane Maria Gonçalves Cruz Men...</div>
+                <div class="patient-age">28 anos 02 meses 10 dias</div>
+            </div>
+        </div>
+        <div class="patient-details">
+            <div class="detail-item"><span class="detail-label">Prontuário:</span><span class="detail-value">123456</span></div>
+            <div class="detail-item"><span class="detail-label">CPF:</span><span class="detail-value">123.456.789-00</span></div>
+            <div class="detail-item"><span class="detail-label">Sexo:</span><span class="detail-value">Feminino</span></div>
+            <div class="detail-item"><span class="detail-label">Leito:</span><span class="detail-value">204-A</span></div>
+            <div class="detail-item"><span class="detail-label">Alergias:</span><span class="detail-value">Dipirona</span></div>
+            <div class="detail-item"><span class="detail-label">Diagnósticos:</span><span class="detail-value">HAS, DM2</span></div>
+        </div>
+    </aside>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Evolução de Enfermagem</h1>
+            <div class="header-buttons">
+                <button class="btn btn-new" id="newEvolutionBtn">
+                    <span class="material-icons">add</span> Nova Evolução
+                </button>
+            </div>
+        </header>
+
+        <nav class="tabs nav-tabs">
+            <div class="tab active" data-tab="dashboard">Dashboard</div>
+            <div class="tab" data-tab="registros">Registros de Metas</div>
+        </nav>
+
+        <section id="dashboardTab" class="tab-content">
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="dashboard-card"><div class="dashboard-card-label">Total de Metas</div><div class="dashboard-card-value" id="totalMetas">0</div></div>
+                <div class="dashboard-card"><div class="dashboard-card-label">Metas Atingidas</div><div class="dashboard-card-value" id="metasAtingidas">0</div></div>
+                <div class="dashboard-card"><div class="dashboard-card-label">Em Andamento</div><div class="dashboard-card-value" id="metasAndamento">0</div></div>
+                <div class="dashboard-card"><div class="dashboard-card-label">Em Atraso</div><div class="dashboard-card-value" id="metasAtraso">0</div></div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3 class="chart-title">Progresso Geral das Metas</h3>
+                    <div class="chart-container"><canvas id="gaugeChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Distribuição por Status</h3>
+                    <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <h3 class="chart-title">Evolução das Metas por Período</h3>
+                <div class="chart-container"><canvas id="barChart"></canvas></div>
+            </div>
+
+            <!-- Tabela de evolução recente -->
+            <div class="card">
+                <h2 class="card-title">Evolução Recente</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Resultado</th>
+                            <th>Meta</th>
+                            <th>Estado Atual</th>
+                            <th>Próxima Avaliação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentesBody">
+                        <tr>
+                            <td>Controle da dor</td>
+                            <td>Relato de dor (5)</td>
+                            <td><span class="status-badge status-completed">Atingida</span></td>
+                            <td>-</td>
+                            <td>
+                                <button class="btn-icon" title="Detalhes">
+                                    <span class="material-icons">info</span>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Mobilidade física</td>
+                            <td>Deambulação (3)</td>
+                            <td><span class="status-badge status-progress">Em andamento</span></td>
+                            <td>08/06/2025</td>
+                            <td>
+                                <button class="btn-icon btn-evoluir" title="Evoluir">
+                                    <span class="material-icons">add</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="registros" class="tab-content" style="display: none;">
+            <div class="records-container" id="recordsContainer">
+                <div class="record-card confirmed" data-record-id="1">
+                    <div class="record-header">
+                        <div class="record-info">
+                            <div class="record-title">Evolução do dia 06/06/2025 - 14:30</div>
+                            <div class="record-meta">
+                                Registrado por: Enf. João Silva • 2 meta(s) •
+                                <span class="record-status confirmado">Confirmado</span>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button class="btn-action" title="Imprimir">
+                                <span class="material-symbols-outlined">print</span>
+                            </button>
+                            <button class="btn-action btn-copy-record" title="Manter (Copiar)" data-record-id="1">
+                                <span class="material-symbols-outlined">content_copy</span>
+                            </button>
+                            <button class="btn-action" title="Validar Assinatura" data-action="validate" data-record-id="1">
+                                <span class="material-symbols-outlined">fact_check</span>
+                            </button>
+                            <button class="btn-action" title="Suspender Documento" onclick="suspendRecord('1')">
+                                <span class="material-symbols-outlined">contract_delete</span>
+                            </button>
+                            <span class="material-icons expand-icon">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="record-content">
+                        <table class="goals-table table">
+                            <thead>
+                                <tr>
+                                    <th>Meta</th>
+                                    <th>Indicador</th>
+                                    <th>Estado Atual</th>
+                                    <th>Meta</th>
+                                    <th>Status</th>
+                                    <th>Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Controle da dor</td>
+                                    <td>Relato de dor</td>
+                                    <td>5</td>
+                                    <td>5</td>
+                                    <td><span class="status-badge status-completed">Resolvida</span></td>
+                                    <td>Paciente relatou ausência de dor nas últimas 72h</td>
+                                </tr>
+                                <tr>
+                                    <td>Mobilidade física</td>
+                                    <td>Deambulação</td>
+                                    <td>2</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-progress">Em Andamento</span></td>
+                                    <td>Primeiro dia conseguiu caminhar até o banheiro com auxílio</td>
+                                </tr>
+                                <tr>
+                                    <td>Autocuidado</td>
+                                    <td>Capacidade de higiene pessoal</td>
+                                    <td>1</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-new">Nova</span></td>
+                                    <td>Meta recém definida, aguardando primeira avaliação</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="record-card salvo" data-record-id="2">
+                    <div class="record-header">
+                        <div class="record-info">
+                            <div class="record-title">Evolução do dia 05/06/2025 - 10:15</div>
+                            <div class="record-meta">
+                                Registrado por: Enfª Maria Santos • 2 meta(s) •
+                                <span class="record-status salvo">Salvo</span>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button class="btn-action btn-copy-record" title="Editar" data-record-id="2">
+                                <span class="material-symbols-outlined">edit</span>
+                            </button>
+                            <span class="material-icons expand-icon">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="record-content">
+                        <table class="goals-table table">
+                            <thead>
+                                <tr>
+                                    <th>Meta</th>
+                                    <th>Indicador</th>
+                                    <th>Estado Atual</th>
+                                    <th>Meta</th>
+                                    <th>Status</th>
+                                    <th>Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Autoconceito melhorado</td>
+                                    <td>Expressão de autoestima</td>
+                                    <td>3</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-completed">Resolvida</span></td>
+                                    <td>Paciente demonstrou maior confiança</td>
+                                </tr>
+                                <tr>
+                                    <td>Controle da ansiedade</td>
+                                    <td>Relato de tensão</td>
+                                    <td>2</td>
+                                    <td>2</td>
+                                    <td><span class="status-badge status-completed">Resolvida</span></td>
+                                    <td>Redução dos episódios de ansiedade</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="record-card completed" data-record-id="3">
+                    <div class="record-header">
+                        <div class="record-info">
+                            <div class="record-title">Evolução do dia 01/06/2025 - 14:00</div>
+                            <div class="record-meta">
+                                Registrado por: Enf. Carlos Mendes • 3 meta(s) •
+                                <span class="record-status validado">Confirmado</span>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button class="btn-action" title="Imprimir" onclick="printRecord('3')">
+                                <span class="material-symbols-outlined">print</span>
+                            </button>
+                            <button class="btn-action btn-copy-record" title="Manter (Copiar)" data-record-id="3">
+                                <span class="material-symbols-outlined">content_copy</span>
+                            </button>
+                            <button class="btn-action" title="Validar Assinatura" data-action="validate" data-record-id="3">
+                                <span class="material-symbols-outlined">fact_check</span>
+                            </button>
+                            <button class="btn-action" title="Suspender Documento" onclick="suspendRecord('3')">
+                                <span class="material-symbols-outlined">contract_delete</span>
+                            </button>
+                            <span class="material-icons expand-icon">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="record-content">
+                        <table class="goals-table table">
+                            <thead>
+                                <tr>
+                                    <th>Meta</th>
+                                    <th>Indicador</th>
+                                    <th>Estado Atual</th>
+                                    <th>Meta</th>
+                                    <th>Status</th>
+                                    <th>Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Mobilidade física</td>
+                                    <td>Movimento articular</td>
+                                    <td>1</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-delayed">Em Atraso</span></td>
+                                    <td>Quadro febril controlado, retomar exercícios</td>
+                                </tr>
+                                <tr>
+                                    <td>Hidratação</td>
+                                    <td>Ingesta hídrica</td>
+                                    <td>3</td>
+                                    <td>4</td>
+                                    <td><span class="status-badge status-progress">Em Andamento</span></td>
+                                    <td>Mantém ingesta de 1.8L/dia</td>
+                                </tr>
+                                <tr>
+                                    <td>Controle da glicemia</td>
+                                    <td>Nível de glicose</td>
+                                    <td>2</td>
+                                    <td>4</td>
+                                    <td><span class="status-badge status-suspended">Suspensa</span></td>
+                                    <td>Meta suspensa temporariamente devido a mudança no tratamento</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modais -->
+    <div class="modal" id="evolutionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Nova Evolução</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="evolutionForm">
+                    <!-- Campos de Data/Hora e Justificativa -->
+                    <div class="event-info-section" style="background: #f8faff; border: 1px solid #e3f2fd; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">Data e Hora do Evento</label>
+                                <input type="datetime-local" class="form-input" id="evolutionEventDateTime" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">Justificativa de Evento Retroativo</label>
+                                <input type="text" class="form-input" id="evolutionRetroactiveJustification" placeholder="Somente se evento for retroativo">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Resultado NOC</label>
+                        <select class="form-select" id="result" required>
+                            <option value="">Selecione um resultado...</option>
+                            <option value="Controle da dor">Controle da dor</option>
+                            <option value="Mobilidade física">Mobilidade física</option>
+                            <option value="Estado nutricional">Estado nutricional</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Indicador</label>
+                        <input type="text" class="form-input" id="indicator" required placeholder="Ex: Relato de dor">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Meta</label>
+                        <select class="form-select" id="target" required>
+                            <option value="">Selecione...</option>
+                            <option value="1">1 (Nenhum)</option>
+                            <option value="2">2 (Leve)</option>
+                            <option value="3">3 (Moderado)</option>
+                            <option value="4">4 (Substancial)</option>
+                            <option value="5">5 (Total)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Estado Atual</label>
+                        <select class="form-select" id="currentState" required>
+                            <option value="">Selecione...</option>
+                            <option value="1">1 (Nenhum)</option>
+                            <option value="2">2 (Leve)</option>
+                            <option value="3">3 (Moderado)</option>
+                            <option value="4">4 (Substancial)</option>
+                            <option value="5">5 (Total)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Evolução</label>
+                        <textarea class="form-textarea" id="evolution" placeholder="Descreva a evolução do paciente..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <div id="statusIndicator" class="status-indicator" style="display: none;">
+                            <span class="status-badge status-completed">Meta Atingida!</span>
+                            <p>O estado atual é igual à meta definida.</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelEvolution">Cancelar</button>
+                <button type="button" class="btn btn-edit" id="suspendGoal">Suspender Meta</button>
+                <button type="submit" class="btn btn-new" form="evolutionForm">Salvar Evolução</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resolveGoalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Meta Atingida!</h2>
+                <button class="modal-close" id="closeResolveModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>A meta foi atingida! Deseja marcar como resolvida?</p>
+                <div><strong>Resultado:</strong> <span id="resolveResult"></span></div>
+                <div><strong>Indicador:</strong> <span id="resolveIndicator"></span></div>
+                <div><strong>Meta Atingida:</strong> <span id="resolveTarget"></span></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelResolve">Cancelar</button>
+                <button type="button" class="btn btn-new" id="confirmResolve">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="copyRecordModal">
+        <div class="modal-content" style="max-width: 1500px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Nova Evolução</h2>
+                <button class="modal-close" id="closeCopyModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Campos de Data/Hora e Justificativa -->
+                <div class="event-info-section" style="background: #f8faff; border: 1px solid #e3f2fd; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Data e Hora do Evento</label>
+                            <input type="datetime-local" class="form-input" id="eventDateTime" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Justificativa de Evento Retroativo</label>
+                            <input type="text" class="form-input" id="retroactiveJustification" placeholder="Somente se evento for retroativo">
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px; text-align: left;">
+                    <button type="button" class="btn btn-new" id="insertNewGoal">
+                        <span class="material-icons">add</span> Inserir Nova Meta
+                    </button>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th>Meta</th>
+                            <th>Estado Atual</th>
+                            <th>Evolução</th>
+                            <th>Ação</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="copyGoalsBody">
+                        <!-- Preenchido dinamicamente -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelCopy">Cancelar</button>
+                <button type="button" class="btn btn-save" id="saveRecord">Salvar</button>
+                <button type="button" class="btn btn-new" id="confirmRecord">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Detalhes do Registro</h2>
+                <button class="modal-close" id="closeDetailModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelDetail">Fechar</button>
+                <button type="button" class="btn btn-confirm" id="printDetail">Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="digitalSignatureModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Confirmar Assinatura Digital</h2>
+                <button class="modal-close" id="closeDigitalSignatureModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Deseja assinar digitalmente este documento?</p>
+                <p>Esta ação não poderá ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelDigitalSignature">Cancelar</button>
+                <button type="button" class="btn btn-new" id="confirmDigitalSignature">Confirmar Assinatura</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="signatureProcessModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Processando Assinatura</h2>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 40px;">
+                <div style="font-size: 48px; margin-bottom: 20px;">
+                    <span class="material-icons" id="processIcon" style="font-size: inherit; animation: spin 1s linear infinite;">sync</span>
+                </div>
+                <p id="processText">Processando...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="signatureValidationModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="validationModalTitle">Validando Assinatura</h2>
+                <button class="modal-close" id="closeValidationModal">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 40px;">
+                <div style="font-size: 64px; margin-bottom: 24px;">
+                    <span class="material-icons" id="validationIcon" style="font-size: inherit;">sync</span>
+                </div>
+                <div id="validationContent">
+                    <p id="validationText">Validando assinatura...</p>
+                </div>
+            </div>
+            <div class="modal-footer" id="validationFooter" style="display: none;">
+                <button type="button" class="btn btn-new" id="closeValidation">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="digitalSigningModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="signingModalTitle">Assinatura Digital</h2>
+                <button class="modal-close" id="closeDigitalSigningModal">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 40px;">
+                <div style="font-size: 64px; margin-bottom: 24px;">
+                    <span class="material-icons" id="signingIcon" style="font-size: inherit;">sync</span>
+                </div>
+                <div id="signingContent">
+                    <p id="signingText">Enviando para assinatura...</p>
+                </div>
+            </div>
+            <div class="modal-footer" id="signingFooter" style="display: none;">
+                <button type="button" class="btn btn-new" id="closeSigning">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="importGoalsModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Novo Resultado/Meta</h2>
+                <button class="modal-close" id="closeImportGoalsModal">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 40px;">
+                <div style="font-size: 48px; margin-bottom: 24px;">
+                    <span class="material-icons" style="font-size: inherit; color: #007AFF;">help_outline</span>
+                </div>
+                <h3 style="margin-bottom: 16px; color: #2B2B2B;">Importar Metas dos Diagnósticos?</h3>
+                <p style="color: #8D8D8D; margin-bottom: 32px;">
+                    Deseja importar as metas lançadas nos diagnósticos de enfermagem? 
+                    Isso irá pré-carregar algumas metas no formulário.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelImportGoals">Não, abrir vazio</button>
+                <button type="button" class="btn btn-new" id="confirmImportGoals">Sim, importar metas</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="newGoalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Inserir Nova Meta</h2>
+                <button class="modal-close" id="closeNewGoalModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newGoalForm">
+                    <div class="form-group">
+                        <label class="form-label">Resultado NOC</label>
+                        <select class="form-select" id="newGoalResult" required>
+                            <option value="">Selecione um resultado...</option>
+                            <option value="Controle da dor">Controle da dor</option>
+                            <option value="Mobilidade física">Mobilidade física</option>
+                            <option value="Estado nutricional">Estado nutricional</option>
+                            <option value="Autocuidado">Autocuidado</option>
+                            <option value="Controle da ansiedade">Controle da ansiedade</option>
+                            <option value="Hidratação">Hidratação</option>
+                            <option value="Controle da glicemia">Controle da glicemia</option>
+                            <option value="Autoconceito">Autoconceito</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Indicador</label>
+                        <select class="form-select" id="newGoalIndicator" required disabled>
+                            <option value="">Selecione primeiro um resultado...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Meta</label>
+                        <select class="form-select" id="newGoalTarget" required>
+                            <option value="">Selecione...</option>
+                            <option value="1">1 (Nenhum)</option>
+                            <option value="2">2 (Leve)</option>
+                            <option value="3">3 (Moderado)</option>
+                            <option value="4">4 (Substancial)</option>
+                            <option value="5">5 (Total)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Estado Atual</label>
+                        <select class="form-select" id="newGoalCurrentState" required>
+                            <option value="">Selecione...</option>
+                            <option value="1">1 (Nenhum)</option>
+                            <option value="2">2 (Leve)</option>
+                            <option value="3">3 (Moderado)</option>
+                            <option value="4">4 (Substancial)</option>
+                            <option value="5">5 (Total)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Evolução</label>
+                        <textarea class="form-textarea" id="newGoalEvolution" placeholder="Descreva a evolução do paciente..." rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <div id="newGoalStatusIndicator" class="status-indicator" style="display: none;">
+                            <span class="status-badge status-completed">Meta Atingida!</span>
+                            <p>O estado atual é igual à meta definida.</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" id="cancelNewGoal">Cancelar</button>
+                <button type="submit" class="btn btn-new" form="newGoalForm" id="insertGoal">Inserir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS externo -->
+    <script src="script.js?v=2.0"></script>
+</body>
+</html>
